@@ -386,6 +386,48 @@
     .supporting-image-preview img { width:76px; height:76px; object-fit:contain; background:#fff; border:1px solid #e2e8f0; border-radius:5px; }
     .supporting-image-remove { background:#fff; border:1px solid #cbd5e0; border-radius:5px; padding:3px 7px; cursor:pointer; }
     @media(max-width:580px) {.supporting-image-grid { grid-template-columns:1fr; }}
+    @media (max-width: 600px) {
+      body { overflow-x: hidden; }
+      .header { padding: .8rem 1rem; flex-direction: row; flex-wrap: wrap; gap: .5rem; }
+      .logo-container, .gissa-logo { padding: .25rem; }
+      .logo-container img { width: 85px !important; max-width: 100%; }
+      .gissa-logo img { height: 35px !important; width: auto !important; }
+      .title-section { order: 3; flex: 0 0 100%; margin: 0; }
+      .title-section h1 { font-size: 1.5rem; }
+      .title-section p { font-size: .85rem !important; line-height: 1.4; }
+      .main-content { padding: .75rem; min-width: 0; }
+      .section { padding: 1rem; margin-bottom: 1rem; overflow-wrap: anywhere; }
+      .section-header { margin-bottom: 1rem; }
+      .section-title { font-size: 1.2rem; }
+      .codelist-grid { grid-template-columns: minmax(0, 1fr); }
+      .workflow-progress-shell { overflow-x: auto; scrollbar-width: thin; }
+      .workflow-steps { min-width: 0; width: max-content; grid-template-columns: repeat(6, 96px); padding: .4rem .65rem; }
+      .step-marker { width: 30px; height: 30px; margin-bottom: .2rem; }
+      .step-marker svg { width: 16px; height: 16px; }
+      .step::after { top: 14px; left: calc(50% + 19px); width: calc(100% - 38px); }
+      .step-title { font-size: .68rem; }
+      #codelist-section, #creation-section, #codelist-search { scroll-margin-top: 82px; }
+      #codelist-pager { justify-content: center; flex-wrap: wrap; }
+      #codelist-pager button, #codelist-pager select { min-height: 44px; }
+      .target-spec-panel { padding: 12px; }
+      .target-spec-choice { flex: 1 1 auto; min-height: 44px; justify-content: center; }
+      .create-options, .modal-actions { flex-direction: column; }
+      .create-options button, .modal-actions button, #add-code-btn,
+      #search-results button, .copy-picker-panel button,
+      #create-manual-section button, #code-suggestions button {
+        min-height: 44px; white-space: normal !important;
+      }
+      #add-code-btn, .create-options button, .modal-actions button { width: 100%; }
+      .suggestion-grid, .copy-target-grid { grid-template-columns: minmax(0, 1fr) !important; }
+      .copy-picker-panel [style*="min-width:220px"] { min-width: 0 !important; }
+      .search-input, #creation-content input, .copy-picker-panel input,
+      .changes-modal input, .modal input, textarea, select { max-width: 100%; font-size: 16px !important; }
+      .modal, .changes-modal { padding: .5rem; }
+      .modal > div, .changes-modal > div, .user-details-modal > div {
+        width: 100% !important; max-width: 100% !important; max-height: 92dvh !important;
+        overflow-y: auto; padding: 1rem !important; overflow-wrap: anywhere;
+      }
+    }
   </style>
 </head>
 
@@ -1289,7 +1331,7 @@
     💡 To select a different Codelist, use the search box above.
   </p>
   <button type="button" class="back-to-codelists" onclick="returnToCodelistSearch()">↑ Back to Codelist Search</button>
-  <div style="display:flex;gap:1rem;margin-top:1rem;">
+  <div class="create-options" style="display:flex;gap:1rem;margin-top:1rem;">
     <button id="create-auto-btn" style="padding:.75rem 1.5rem;background:#48bb78;color:#fff;border:none;border-radius:6px;cursor:pointer;flex:1;" onclick="showAutoCodeCreation()">
       🤖 Create New Code (System Generated)
     </button>
@@ -1515,7 +1557,7 @@
         : '';
 
       results.innerHTML = `
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.45rem;">
+    <div class="copy-target-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.45rem;">
       ${matches.map(({ cl, alreadyHas }) => {
         const et = escapeForSingleQuote(cl.name);
         const specText = cl.specs && cl.specs.length ? `Spec: ${cl.specs.slice(0, 2).join(', ')}${cl.specs.length > 2 ? ' +' + (cl.specs.length - 2) + ' more' : ''}` : '';
@@ -1624,7 +1666,7 @@
       const suggestions = createCodeSuggestions(description);
       suggestionsDiv.innerHTML = `
     <h5 style="color:#2d3748;margin-bottom:1rem;">Suggested Unique Codes:</h5>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+    <div class="suggestion-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
     ${suggestions.map((s) => `
       <div class="code-suggestion" data-code="${s.code}"
            style="padding:1rem;border:2px solid #e2e8f0;border-radius:6px;cursor:pointer;transition:all .2s;"
@@ -2024,7 +2066,7 @@
           </div>`).join('')}
     </div>
     <p style="color:#4a5568;margin-bottom:2rem;">Do you want to make more changes before sending the email notification?</p>
-    <div style="display:flex;gap:1rem;justify-content:center;">
+    <div class="modal-actions" style="display:flex;gap:1rem;justify-content:center;">
       <button onclick="continueChanges()" style="padding:.75rem 1.5rem;background:#667eea;color:#fff;border:none;border-radius:6px;cursor:pointer;">➕ Make More Changes</button>
       <button onclick="finalizeAndSendEmail()" style="padding:.75rem 1.5rem;background:#48bb78;color:#fff;border:none;border-radius:6px;cursor:pointer;">📧 Send Email Notification</button>
     </div>
@@ -2092,11 +2134,12 @@
       style="width:100%;padding:.6rem;border:1px solid #e2e8f0;border-radius:4px;height:80px;resize:vertical;margin-bottom:1rem;"></textarea>
 
     <div id="final-user-msg" style="margin-bottom:1rem;"></div>
-    <div style="display:flex;gap:1rem;justify-content:flex-end;">
+    <div class="modal-actions" style="display:flex;gap:1rem;justify-content:flex-end;">
       <button id="final-user-back" style="padding:.75rem 1.2rem;background:#a0aec0;color:#fff;border:none;border-radius:6px;cursor:pointer;">Back</button>
       <button id="final-user-continue" style="padding:.75rem 1.2rem;background:#48bb78;color:#fff;border:none;border-radius:6px;cursor:pointer;">Continue to Email Preview</button>
     </div>
   `;
+      modal.className = 'user-details-modal';
       modal.appendChild(content);
       document.body.appendChild(modal);
 
@@ -2312,7 +2355,7 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
       <p><strong>File version:</strong> ${filename}</p>
       <p><strong>Target Spec / Codelist:</strong> ${changes ? [...new Set(changes.map(c => `${escapeEmailText(c.spec || pick(c.entryRef || {}, 'Spec', 'SPEC'))}-Spec / ${escapeEmailText(c.codelist)}`))].join(', ') : (selectedCodelist ? selectedCodelist.name : '')}</p>
     </div>
-    <div style="display:flex;gap:1rem;justify-content:center;">
+    <div class="modal-actions" style="display:flex;gap:1rem;justify-content:center;">
       <button id="simulate-send" style="padding:.75rem 1.5rem;background:#667eea;color:#fff;border:none;border-radius:6px;cursor:pointer;">📤 Send Email</button>
       <button id="close-reset" style="padding:.75rem 1.5rem;background:#a0aec0;color:#fff;border:none;border-radius:6px;cursor:pointer;">Close & Reset Session</button>
     </div>`;
@@ -2406,6 +2449,11 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
         if (isActive) step.setAttribute('aria-current', 'step');
         else step.removeAttribute('aria-current');
       });
+      if (window.matchMedia('(max-width: 600px)').matches) {
+        const shell = document.querySelector('.workflow-progress-shell');
+        const active = document.querySelector('.workflow-steps .step.active');
+        if (shell && active) shell.scrollTo({left: Math.max(0, active.offsetLeft - (shell.clientWidth - active.clientWidth) / 2), behavior: 'smooth'});
+      }
     }
 
     function resetSession(deep = false) {
@@ -2526,7 +2574,7 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
         const ed = item.description.replace(/'/g, "\\'");
         const es = (item.spec || '').replace(/'/g, "\\'");
         const ef = item.codelistName.replace(/'/g, "\\'");
-        const alreadyInTarget = getEligibleCopySpecs(selectedCodelist.name,item.code).length === 0;
+        const alreadyInTarget = getSelectedTargetSpecs().length > 0 && getEligibleCopySpecs(selectedCodelist.name,item.code).length === 0;
         const actionHtml = `
       <div style="margin-top:.5rem;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;">
         <span style="font-size:.85rem;color:#4a5568;">
@@ -2539,7 +2587,7 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
         ${alreadyInTarget ? `<span style="font-size:.85rem;color:#276749;background:#f0fff4;padding:.2rem .5rem;border-radius:4px;border:1px solid #9ae6b4;">✓ Already in this codelist</span>` : ''}
         <button onclick="showCopyPicker('${pickerId}','${ec}','${ed}','${es}','${ef}')"
           style="padding:.3rem .85rem;background:#667eea;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:.85rem;">
-          📋 Copy to Codelist
+           📋 ${alreadyInTarget ? 'Copy to another Codelist' : 'Copy to Codelist'}
         </button>
       </div>`;
         return `
@@ -2634,8 +2682,15 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
       if (hasCodeResults) {
         const pillExact = matchPill('EXACT CODE', '#dbeafe', '#1e40af');
         const pillStarts = matchPill('CODE MATCH', '#dbeafe', '#1e40af');
+        const eligibleSpecs = getEligibleCopySpecs(selectedCodelist.name, qu);
+        const selectedSpecs = getSelectedTargetSpecs();
+        const presentSpecs = selectedSpecs.filter(spec => !eligibleSpecs.includes(spec));
         const bannerMsg = exactItems.length > 0
-          ? `ℹ️ <b>${raw.toUpperCase()}</b> exists as a code — copy it to your codelist, or keep typing.`
+          ? !selectedSpecs.length
+            ? `ℹ️ <b>${escapeEmailText(qu)}</b> exists in the Master. Select a target Spec above to check whether you can copy it to <b>${escapeEmailText(selectedCodelist.name)}</b>.`
+            : eligibleSpecs.length
+              ? `ℹ️ <b>${escapeEmailText(qu)}</b> is not in <b>${escapeEmailText(selectedCodelist.name)}</b> for <b>${eligibleSpecs.map(s => escapeEmailText(s) + '-Spec').join(', ')}</b>, but exists elsewhere in the Master. Use <b>Copy to Codelist</b> below to add it here.${presentSpecs.length ? ` Already present in ${presentSpecs.map(s => escapeEmailText(s) + '-Spec').join(', ')} for this codelist.` : ''}`
+              : `✅ <b>${escapeEmailText(qu)}</b> is already in <b>${escapeEmailText(selectedCodelist.name)}</b> for ${presentSpecs.map(s => escapeEmailText(s) + '-Spec').join(', ')}. You can review the matching records below.`
           : `🔤 Found ${startsItems.length} code${startsItems.length !== 1 ? 's' : ''} starting with <b>"${raw.toUpperCase()}"</b> — copy one or keep typing.`;
         let html = `
       <div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:8px;padding:.85rem 1rem;margin-bottom:.75rem;">
@@ -2794,3 +2849,4 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
 </body>
 
 </html>
+
