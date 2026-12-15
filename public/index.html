@@ -2369,6 +2369,7 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
       });
 
       const sendBtn = content.querySelector('#simulate-send');
+      let sentToGISSA42=false;
       sendBtn.addEventListener('click', async () => {
         let managerTask=null,managerArgs=null;
         try {
@@ -2376,6 +2377,7 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
           sendBtn.textContent = "Sending...";
 
           // 1. Send admin notification to info@gissa.com.au with attachment
+          if(!sentToGISSA42){
           const imageAttachments = await getSubmissionImageAttachments();
           // Additional review copy is independent of the original email/attachment calls below.
           try {
@@ -2386,6 +2388,8 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
           }
           await sendEmailViaBackend({ subject, htmlBody: body, excelBlob, filename, imageAttachments });
 
+          sentToGISSA42=true;
+          }
           // 2. Send confirmation to requester
           if (userEmail) {
             const confirmSubject = "RE: We received your A-SPEC Codelist update";
@@ -2423,9 +2427,9 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
           sendBtn.style.background = "#48bb78";
           showEmailSentConfirmation();
         } catch (e) {
-          alert("Send failed: " + e.message);
+          alert((sentToGISSA42?'GISSA received a successful send response. The requester confirmation could not be confirmed. Check the inbox first. Retrying here only sends the requester confirmation. ':'Send failed: ') + e.message);
           sendBtn.disabled = false;
-          sendBtn.textContent = "📤 Send Email";
+          sendBtn.textContent = sentToGISSA42?'Retry confirmation only':'📤 Send Email';
         } finally {
           if(managerTask){try{window.ASPECManagerReview?.show(await managerTask,managerArgs);}catch(_){console.warn('Additional Manager status could not be displayed.');}}
         }
@@ -2829,12 +2833,12 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
     async function loadMasterFile() {
       setCurrentStep(1);
       const masterName = document.getElementById('master-file-name');
-      if (masterName) masterName.textContent = MASTER_FILE_NAME;
+      if (masterName) masterName.textContent = window.ASPEC_MANAGED_DATA?.enabled ? 'Loading published Master…' : MASTER_FILE_NAME;
       try {
         const managed = window.ASPEC_MANAGED_DATA;
         if (managed && managed.enabled) {
           const response = await fetch(managed.endpoint, {cache:'no-store'});
-          if (!response.ok) throw new Error('The published codelists could not be loaded. Refresh the page, or contact GISSA if the problem continues.');
+          if (!response.ok) throw new Error('Published Master unavailable (HTTP ' + response.status + ').');
           const feed = await response.json();
           if (feed.schemaVersion !== 1 || !Array.isArray(feed.masterRows)) throw new Error('Unexpected published Master format.');
           publishedMasterId=feed.id;
@@ -2853,7 +2857,16 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
         setCurrentStep(2);
         showCodelistSelection();
       } catch (err) {
-        alert('Error loading master codelist: ' + err.message);
+        if (window.ASPEC_MANAGED_DATA?.enabled && masterName) {
+          const fallback = new URL(location.href);
+          fallback.searchParams.set('published','0');
+          const link = document.createElement('a');
+          link.href = fallback.href;
+          link.textContent = 'Open Excel version (may be older)';
+          masterName.setAttribute('role','alert');
+          masterName.textContent = 'Published Master could not be loaded. ' + err.message + ' ';
+          masterName.append(link);
+        } else alert('Error loading master codelist: ' + err.message);
         console.error(err);
       }
     }
