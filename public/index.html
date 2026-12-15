@@ -570,6 +570,8 @@
 
   <!-- Generated during build; keeps master version/date out of index.html -->
   <script src="master-config.js"></script>
+  <script src="managed-master-config.js"></script>
+  <script src="manager-review.js"></script>
 
   <!-- XLSX parser -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -586,7 +588,8 @@
       throw new Error('master-config.js is missing or invalid. Run npm run sync-master before opening or deploying the dashboard.');
     }
     const MASTER_FILE_URL = MASTER_CONFIG.fileName;
-    const MASTER_FILE_NAME = MASTER_CONFIG.fileName;
+    let MASTER_FILE_NAME = MASTER_CONFIG.fileName;
+    let publishedMasterId = '';
 
     /* Parses the version from MASTER_FILE_NAME and returns the next patch version.
      * e.g. "...Version 2.0.8 MASTER..." → "2.0.9"
@@ -2367,12 +2370,20 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
 
       const sendBtn = content.querySelector('#simulate-send');
       sendBtn.addEventListener('click', async () => {
+        let managerTask=null,managerArgs=null;
         try {
           sendBtn.disabled = true;
           sendBtn.textContent = "Sending...";
 
           // 1. Send admin notification to info@gissa.com.au with attachment
           const imageAttachments = await getSubmissionImageAttachments();
+          // Additional review copy is independent of the original email/attachment calls below.
+          try {
+            managerArgs={requester:{name:userName,email:userEmail,organisation:userOrganisation,comments:(changes||[]).map(getChangeComment).filter(Boolean).join('\n')},changes:changes||[],excelBlob,filename,imageAttachments,publicationId:publishedMasterId};
+            if(window.ASPECManagerReview)managerTask=window.ASPECManagerReview.save(managerArgs);
+          } catch (_) {
+            managerTask=Promise.resolve({ok:false,error:'The additional Manager review copy could not start. The original dashboard email process is unchanged.'});
+          }
           await sendEmailViaBackend({ subject, htmlBody: body, excelBlob, filename, imageAttachments });
 
           // 2. Send confirmation to requester
@@ -2415,6 +2426,8 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
           alert("Send failed: " + e.message);
           sendBtn.disabled = false;
           sendBtn.textContent = "📤 Send Email";
+        } finally {
+          if(managerTask){try{window.ASPECManagerReview?.show(await managerTask,managerArgs);}catch(_){console.warn('Additional Manager status could not be displayed.');}}
         }
       });
 
@@ -2818,20 +2831,29 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
       const masterName = document.getElementById('master-file-name');
       if (masterName) masterName.textContent = MASTER_FILE_NAME;
       try {
-        const resp = await fetch(MASTER_FILE_URL, { cache: "no-cache" });
-        if (!resp.ok) throw new Error("Failed to load master file!");
-        const buffer = await resp.arrayBuffer();
-
-        const workbook = XLSX.read(buffer, { type: 'array' });
-        const sheetName = workbook.SheetNames.find(n => n.toUpperCase().includes('CODELIST_MASTER') || n.toUpperCase().includes('MASTER')) || workbook.SheetNames[0];
-        const worksheet = workbook.Sheets[sheetName];
-        const jsonData = XLSX.utils.sheet_to_json(worksheet);
-
-        processCodelistData(jsonData);
+        const managed = window.ASPEC_MANAGED_DATA;
+        if (managed && managed.enabled) {
+          const response = await fetch(managed.endpoint, {cache:'no-store'});
+          if (!response.ok) throw new Error('The published codelists could not be loaded. Refresh the page, or contact GISSA if the problem continues.');
+          const feed = await response.json();
+          if (feed.schemaVersion !== 1 || !Array.isArray(feed.masterRows)) throw new Error('Unexpected published Master format.');
+          publishedMasterId=feed.id;
+          MASTER_FILE_NAME = 'A-SPEC CODELISTS Version ' + feed.masterVersion + ' — ' + feed.label;
+          if (masterName) masterName.textContent = MASTER_FILE_NAME;
+          processCodelistData(feed.masterRows);
+          (feed.reservedCodeValues || []).forEach(value => allMasterCodeValues.add(String(value).toUpperCase()));
+        } else {
+          const resp = await fetch(MASTER_FILE_URL, {cache:'no-cache'});
+          if (!resp.ok) throw new Error('Failed to load master file!');
+          const buffer = await resp.arrayBuffer();
+          const workbook = XLSX.read(buffer, {type:'array'});
+          const sheetName = workbook.SheetNames.find(n => n.toUpperCase().includes('CODELIST_MASTER') || n.toUpperCase().includes('MASTER')) || workbook.SheetNames[0];
+          processCodelistData(XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]));
+        }
         setCurrentStep(2);
         showCodelistSelection();
       } catch (err) {
-        alert('Error loading master codelist: ' + err.message + '\nTip: put the XLSX in the same folder as this HTML and check the exact file name.');
+        alert('Error loading master codelist: ' + err.message);
         console.error(err);
       }
     }
