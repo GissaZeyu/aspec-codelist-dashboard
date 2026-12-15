@@ -571,7 +571,7 @@
   <!-- Generated during build; keeps master version/date out of index.html -->
   <script src="master-config.js"></script>
   <script src="managed-master-config.js"></script>
-  <script src="manager-review.js"></script>
+  <script src="manager-review.js?v=421"></script>
 
   <!-- XLSX parser -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -1277,7 +1277,7 @@
 
         ${comment ? `
           <div style="font-size:.9rem;color:#a0aec0;">
-            ${comment}
+            ${escapeEmailText(comment)}
           </div>
         ` : ''}
       </div>
@@ -2474,6 +2474,7 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
     }
 
     function resetSession(deep = false) {
+      window.ASPECManagerReview?.endSession?.();
       for (const group of proposalImages.values()) {
         for (const kind of ['photo','diagram']) if (group[kind]?.url) URL.revokeObjectURL(group[kind].url);
       }
@@ -2612,7 +2613,7 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
         ${pill}
         <div style="font-weight:600;color:#2d3748;font-family:monospace;font-size:1.05rem;">${item.code}</div>
         <div style="color:#718096;margin:.25rem 0;">${item.description || '<span style="color:#cbd5e0;font-style:italic;">No description</span>'}</div>
-        ${item.comment ? `<div style="font-size:.9rem;color:#a0aec0;">${item.comment}</div>` : ''}
+        ${item.comment ? `<div style="font-size:.9rem;color:#a0aec0;">${escapeEmailText(item.comment)}</div>` : ''}
         ${actionHtml}
         <div id="${pickerId}" style="display:none;"></div>
       </div>`;

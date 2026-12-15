@@ -14,7 +14,7 @@ exports.createHandler=({env=process.env,fetcher=fetch}={})=>async event=>{
   if(!base||!token||token.length<32)return reply(503,{error:'The published Master connection has not been configured.'});
   try{
     const url=new URL(base);if(url.protocol!=='https:')return reply(503,{error:'The manager URL must use HTTPS.'});
-    const response=await fetcher(new URL('/api/feed',url.origin),{headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(20000),cache:'no-store',redirect:'error'});
+    const response=await fetcher(new URL('/api/feed?view=dashboard',url.origin),{headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(20000),cache:'no-store',redirect:'error'});
     if(!response.ok){
       console.warn('[master-feed] Manager HTTP status',response.status);
       return reply(502,{error:'The published Master is unavailable. No older workbook was substituted.'});
