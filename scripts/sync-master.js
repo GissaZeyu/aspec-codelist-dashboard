@@ -79,7 +79,7 @@ const htmlChecks = [
   ['a master-config.js script tag', /<script\s+src=["']master-config\.js["']><\/script>/],
   ['MASTER_CONFIG sourced from window.ASPEC_MASTER_CONFIG', /window\.ASPEC_MASTER_CONFIG/],
   ['MASTER_FILE_URL sourced from MASTER_CONFIG.fileName', /const MASTER_FILE_URL\s*=\s*MASTER_CONFIG\.fileName\s*;/],
-  ['MASTER_FILE_NAME sourced from MASTER_CONFIG.fileName', /const MASTER_FILE_NAME\s*=\s*MASTER_CONFIG\.fileName\s*;/]
+  ['MASTER_FILE_NAME sourced from MASTER_CONFIG.fileName', /(?:const|let) MASTER_FILE_NAME\s*=\s*MASTER_CONFIG\.fileName\s*;/]
 ];
 
 for (const [description, pattern] of htmlChecks) {
