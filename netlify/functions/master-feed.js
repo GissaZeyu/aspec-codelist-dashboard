@@ -14,11 +14,14 @@ exports.createHandler=({env=process.env,fetcher=fetch}={})=>async event=>{
   if(!base||!token||token.length<32)return reply(503,{error:'The published Master connection has not been configured.'});
   try{
     const url=new URL(base);if(url.protocol!=='https:')return reply(503,{error:'The manager URL must use HTTPS.'});
-    const response=await fetcher(new URL('/api/feed',url.origin),{headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(20000),cache:'no-store'});
-    if(!response.ok)return reply(502,{error:'The published Master is unavailable. No older workbook was substituted.'});
+    const response=await fetcher(new URL('/api/feed',url.origin),{headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(20000),cache:'no-store',redirect:'error'});
+    if(!response.ok){
+      console.warn('[master-feed] Manager HTTP status',response.status);
+      return reply(502,{error:'The published Master is unavailable. No older workbook was substituted.'});
+    }
     const feed=await response.json();if(feed.schemaVersion!==1||!Array.isArray(feed.masterRows)||!Array.isArray(feed.codelists))return reply(502,{error:'Unexpected published Master format.'});
     return reply(200,feed);
-  }catch{return reply(502,{error:'The published Master could not be loaded. Please try again.'});}
+   }catch(e){console.warn('[master-feed] Manager request failed', e?.name==='TimeoutError'?'timeout':e instanceof SyntaxError?'invalid JSON':'connection or response');return reply(502,{error:'The published Master could not be loaded. Please try again.'});}
 };
 const activeHandler=exports.createHandler();
 exports.handler=async event=>process.env.ASPEC_ENABLE_PUBLIC_FEED==='true'?activeHandler(event):{
