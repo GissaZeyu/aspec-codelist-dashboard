@@ -35,35 +35,46 @@
       return result;
     }catch{return {ok:false,error:'We could not confirm the Manager review copy. Keep this page open and retry the copy if needed.'};}
   }
-  function show(result,args,previousCard){
+  function show(result,args,previousCard,sent=false){
     if(result.disabled)return;
-    const previous = owners.get(args) !== session;
-    previousCard?.remove();
-    if(previous && result.ok){
-      const container=document.getElementById('manager-review-status');
-      if(container && !container.childElementCount) container.remove();
-      return;
+    const previous=owners.get(args)!==session;
+    const close=card=>{
+      const host=card?.parentElement;
+      card?.remove();
+      if(host && !host.childElementCount)host.remove();
+    };
+    close(previousCard);
+    // The existing email dialog is the only success message for customers.
+    if(result.ok && sent && !previous)close(document.querySelector('#manager-review-status [data-saved]'));
+    if(result.ok && (sent || previous))return;
+    let box=document.getElementById('manager-review-status');
+    if(!box){
+      box=document.createElement('section');box.id='manager-review-status';box.setAttribute('role','status');
+      box.style.cssText='position:fixed;right:12px;bottom:12px;z-index:11001;width:min(420px,calc(100vw - 24px));box-sizing:border-box;background:white;color:#23414b;padding:12px;border:1px solid #b8d5cf;border-radius:10px;box-shadow:0 8px 24px #0002;font:14px/1.4 Arial,sans-serif;max-height:32vh;overflow:auto';
+      document.body.appendChild(box);
     }
-    let box=document.getElementById('manager-review-status');if(!box){box=document.createElement('section');box.id='manager-review-status';box.setAttribute('role','status');box.style.cssText='position:fixed;right:18px;bottom:18px;z-index:11001;width:min(440px,calc(100vw - 36px));box-sizing:border-box;background:white;color:#23414b;padding:18px;border:1px solid #b8d5cf;border-radius:10px;box-shadow:0 8px 24px #0002;font:14px/1.5 Arial,sans-serif;';document.body.appendChild(box);}
-    box.style.maxHeight='42vh';
-    box.style.overflowY='auto';
     const card=document.createElement('div');
-    const close=()=>{card.remove();if(!box.childElementCount)box.remove();};
     if(result.ok){
       box.querySelector('[data-saved]')?.remove();
       card.dataset.saved='';
-    } else {
-      const label=document.createElement('div');
-      label.dataset.previous='';
-      label.hidden=!previous;
-      label.textContent='Previous session — '+(args?.changes||[]).map(change=>change.code).join(', ');
+    }else{
+      const label=document.createElement('strong');
+      label.dataset.previous='';label.hidden=!previous;
+      label.textContent='Previous application — '+(args?.changes||[]).map(c=>c.code).join(', ');
       card.appendChild(label);
     }
+    const note=document.createElement('p');note.style.margin='0 0 8px';
+    note.textContent=result.ok?'Your details were saved for review. The email still needs to be sent.':
+      sent?'Your application was emailed to GISSA. We could not confirm online filing. You can retry saving without resending any emails.':
+      'We could not confirm the online save. This retry only saves your details. Check the email message separately.';
+    card.appendChild(note);
+    if(!result.ok && args){
+      const retry=document.createElement('button');retry.type='button';retry.textContent='Retry saving only';
+      retry.onclick=async()=>{retry.disabled=true;retry.textContent='Saving…';show(await save(args),args,card,sent);};
+      card.appendChild(retry);
+    }
+    const dismiss=document.createElement('button');dismiss.type='button';dismiss.textContent='Close';dismiss.style.marginLeft='10px';dismiss.onclick=()=>close(card);card.appendChild(dismiss);
     if(previous)box.appendChild(card);else box.prepend(card);
-    const heading=document.createElement('strong');heading.textContent=result.ok?'Additional Manager review copy saved':'Additional Manager review copy needs attention';card.appendChild(heading);
-    const note=document.createElement('p');note.textContent=result.ok?`Reference: ${result.number}. GISSA can also review this proposal in Master Manager. The dashboard’s original emails and attachments are handled separately.`:result.error;card.appendChild(note);
-    if(!result.ok){const retry=document.createElement('button');retry.type='button';retry.textContent='Retry Manager copy only';retry.onclick=async()=>{retry.disabled=true;retry.textContent='Saving review copy…';show(await save(args),args,card);};card.appendChild(retry);}
-    const dismiss=document.createElement('button');dismiss.type='button';dismiss.textContent='Close';dismiss.style.marginLeft='10px';dismiss.onclick=close;card.appendChild(dismiss);
   }
   window.ASPECManagerReview=Object.freeze({save,show,endSession});
 })();
