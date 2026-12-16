@@ -491,7 +491,7 @@
           <svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
         </div>
         <div class="step-title">Submit Update</div>
-        <div class="step-description">Send both notifications</div>
+        <div class="step-description">Send to GISSA</div>
       </div>
     </div>
   </div>
@@ -571,7 +571,7 @@
   <!-- Generated during build; keeps master version/date out of index.html -->
   <script src="master-config.js"></script>
   <script src="managed-master-config.js"></script>
-  <script src="manager-review.js?v=421"></script>
+  <script src="manager-review.js?v=422"></script>
 
   <!-- XLSX parser -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -2118,7 +2118,7 @@
       content.style.cssText = 'background:#fff;padding:2rem;border-radius:12px;max-width:640px;width:92%;box-shadow:0 20px 40px rgba(0,0,0,.3);';
       content.innerHTML = `
     <h2 style="color:#2d3748;margin-bottom:1rem;">User Information</h2>
-    <p style="color:#4a5568;margin-bottom:1.25rem;line-height:1.45;">Please provide your details before sending the email notification. These details will be included in the GISSA notification and your confirmation email.</p>
+    <p style="color:#4a5568;margin-bottom:1.25rem;line-height:1.45;">GISSA will receive and store your application details and supporting files for review. We will email you a confirmation.</p>
 
     <label style="display:block;margin-bottom:.4rem;color:#4a5568;font-weight:600;">Your Name/ID:</label>
     <input type="text" id="final-user-name" value="${lastUserName || ''}" placeholder="Enter your name or user ID..."
@@ -2427,11 +2427,11 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
           sendBtn.style.background = "#48bb78";
           showEmailSentConfirmation();
         } catch (e) {
-          alert((sentToGISSA42?'GISSA received a successful send response. The requester confirmation could not be confirmed. Check the inbox first. Retrying here only sends the requester confirmation. ':'Send failed: ') + e.message);
+          alert((sentToGISSA42?'Your application was sent to GISSA. Check your inbox before retrying the confirmation email. Your application will not be sent again. ':'Send failed: ') + e.message);
           sendBtn.disabled = false;
           sendBtn.textContent = sentToGISSA42?'Retry confirmation only':'📤 Send Email';
         } finally {
-          if(managerTask){try{window.ASPECManagerReview?.show(await managerTask,managerArgs);}catch(_){console.warn('Additional Manager status could not be displayed.');}}
+          if(managerTask){try{window.ASPECManagerReview?.show(await managerTask,managerArgs,null,sentToGISSA42);}catch(_){console.warn('Additional Manager status could not be displayed.');}}
         }
       });
 
@@ -2440,10 +2440,10 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
     function showEmailSentConfirmation() {
       setCurrentStep(6);
       const msg = document.createElement('div');
-      msg.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#f0fff4;border:2px solid #48bb78;padding:2rem;border-radius:8px;box-shadow:0 8px 32px rgba(0,0,0,.2);z-index:11000;text-align:center;';
+      msg.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#f0fff4;border:2px solid #48bb78;padding:2rem;border-radius:8px;box-shadow:0 8px 32px rgba(0,0,0,.2);z-index:11000;text-align:center;width:min(460px,92vw);box-sizing:border-box;max-height:90vh;overflow:auto;';
       msg.innerHTML = `
-    <h3 style="color:#22543d;margin-bottom:1rem;">📧 Email Notification Sent!</h3>
-    <p style="color:#2f855a;margin-bottom:1rem;">Notification with ${sessionChanges.length} change(s) sent to info@gissa.com.au</p>
+    <h3 style="color:#22543d;margin-bottom:1rem;">Application submitted</h3>
+    <p style="color:#2f855a;margin-bottom:1rem;">Your application has been sent to GISSA for review. Check your inbox for confirmation.</p>
     <button id="complete-session" style="padding:.5rem 1rem;background:#48bb78;color:#fff;border:none;border-radius:4px;cursor:pointer;">Complete Session</button>
   `;
       document.body.appendChild(msg);
