@@ -8,7 +8,7 @@ function releaseKey(spec, name, code) {
 
 async function publishedChanges() {
   const read=async url=>{
-    const res=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(6000)});
+    const res=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(25000)});
     if(!res.ok) throw new Error('Release data unavailable.');
     return res.json();
   };
