@@ -2831,13 +2831,37 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
 
 
     /* -------------------- Load file & boot -------------------- */
+    async function readBundledMaster() {
+      const resp = await fetch(MASTER_FILE_URL, {cache:'no-cache'});
+      if (!resp.ok) throw new Error('Failed to load master file!');
+      const workbook = XLSX.read(await resp.arrayBuffer(), {type:'array'});
+      const sheet = workbook.SheetNames.find(n => n.toUpperCase().includes('CODELIST_MASTER') || n.toUpperCase().includes('MASTER')) || workbook.SheetNames[0];
+      return XLSX.utils.sheet_to_json(workbook.Sheets[sheet]);
+    }
+
     async function loadMasterFile() {
       setCurrentStep(1);
       const masterName = document.getElementById('master-file-name');
       if (masterName) masterName.textContent = window.ASPEC_MANAGED_DATA?.enabled ? 'Loading published Master…' : MASTER_FILE_NAME;
       try {
         const managed = window.ASPEC_MANAGED_DATA;
-        if (managed && managed.enabled) {
+        if (managed?.combined) {
+          const rows = await readBundledMaster();
+          let release;
+          try { release = await managed.publishedChanges(); }
+          catch { /* Keep the existing workbook and email workflow available. */ }
+          const key = row => managed.releaseKey(pick(row,'Spec','SPEC'),pick(row,'Codelist_Name','CODELIST_NAME','codelist_name'),pick(row,'Code_Value','CODE_Value','CODE_VALUE','Code','CODE'));
+          if (release) {
+            const {feed,keys} = release;
+            publishedMasterId = feed.id;
+            processCodelistData(rows.filter(r=>!keys.has(key(r))).concat(feed.masterRows.filter(r=>keys.has(key(r)))));
+            (feed.reservedCodeValues || []).forEach(v=>allMasterCodeValues.add(String(v).toUpperCase()));
+          } else {
+            publishedMasterId = null;
+            processCodelistData(rows);
+          }
+          if (masterName) masterName.textContent = MASTER_CONFIG.fileName + (release ? ' · Published updates: '+release.feed.label : ' · Published updates unavailable; showing bundled workbook');
+        } else if (managed && managed.enabled) {
           const response = await fetch(managed.endpoint, {cache:'no-store'});
           if (!response.ok) throw new Error('Published Master unavailable (HTTP ' + response.status + ').');
           const feed = await response.json();
@@ -2848,12 +2872,7 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
           processCodelistData(feed.masterRows);
           (feed.reservedCodeValues || []).forEach(value => allMasterCodeValues.add(String(value).toUpperCase()));
         } else {
-          const resp = await fetch(MASTER_FILE_URL, {cache:'no-cache'});
-          if (!resp.ok) throw new Error('Failed to load master file!');
-          const buffer = await resp.arrayBuffer();
-          const workbook = XLSX.read(buffer, {type:'array'});
-          const sheetName = workbook.SheetNames.find(n => n.toUpperCase().includes('CODELIST_MASTER') || n.toUpperCase().includes('MASTER')) || workbook.SheetNames[0];
-          processCodelistData(XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]));
+          processCodelistData(await readBundledMaster());
         }
         setCurrentStep(2);
         showCodelistSelection();

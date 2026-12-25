@@ -1,5 +1,5 @@
 [build]
-  command = "npm run build"
+  command = "npm run build && python3 scripts/git-release.py"
   functions = "netlify/functions"
   publish = "public"
 

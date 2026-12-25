@@ -7,3 +7,4 @@ backend/node_modules/
 
 # Generated during local/Netlify build from the master workbook filename.
 public/master-config.js
+public/git-code-changes.json
