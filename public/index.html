@@ -2847,6 +2847,7 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
         const managed = window.ASPEC_MANAGED_DATA;
         if (managed?.combined) {
           const rows = await readBundledMaster();
+          MASTER_FILE_NAME = MASTER_CONFIG.fileName;
           let release;
           try { release = await managed.publishedChanges(); }
           catch { /* Keep the existing workbook and email workflow available. */ }
@@ -2854,6 +2855,9 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
           if (release) {
             const {feed,keys} = release;
             publishedMasterId = feed.id;
+            if (/^\d+\.\d+\.\d+$/.test(feed.masterVersion) && feed.masterVersion.localeCompare(MASTER_CONFIG.version,'en',{numeric:true})>0) {
+              MASTER_FILE_NAME = 'A-SPEC CODELISTS Version ' + feed.masterVersion;
+            }
             processCodelistData(rows.filter(r=>!keys.has(key(r))).concat(feed.masterRows.filter(r=>keys.has(key(r)))));
             (feed.reservedCodeValues || []).forEach(v=>allMasterCodeValues.add(String(v).toUpperCase()));
           } else {

@@ -15,6 +15,7 @@ async function publishedChanges() {
   const [feed,git]=await Promise.all([read('/.netlify/functions/master-feed'),read('git-code-changes.json')]);
   if(feed.schemaVersion!==1 || !Array.isArray(feed.masterRows) || !Array.isArray(feed.codelists))
     throw new Error('Invalid published Master.');
+  if(!git || Array.isArray(git) || typeof git!=='object')throw new Error('Missing Git release history.');
   const keys=new Set(Object.entries(feed.websiteChanges || {}).filter(([key,at])=>at>(git[key]||0)).map(([key])=>key));
   return {feed,keys};
 }
