@@ -506,7 +506,7 @@
       </div>
       <div style="margin-bottom:1.2rem;">
         <strong>Current codelist:</strong>
-        <span id="master-file-name" style="color:#667eea;">Detecting latest master…</span><div id="base-workbook" hidden></div>
+        <span id="master-file-name" style="color:#667eea;">Detecting latest master…</span>
       </div>
       <p style="font-size:.9rem;color:#718096;margin-top:-.4rem;line-height:1.6;">
         This is the data loaded for this session.
@@ -2876,9 +2876,6 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
           if (masterName) {
             masterName.textContent = release ? publishedWorkbookName(release.feed) : MASTER_CONFIG.fileName + ' (published updates unavailable)';
           }
-          const workbook = document.getElementById('base-workbook');
-          workbook.hidden = !release;
-          workbook.textContent = 'Base Excel file: ' + MASTER_CONFIG.fileName;
         } else if (managed && managed.enabled) {
           const response = await fetch(managed.endpoint, {cache:'no-store'});
           if (!response.ok) throw new Error('Published Master unavailable (HTTP ' + response.status + ').');
