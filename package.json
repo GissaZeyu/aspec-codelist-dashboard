@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "A-SPEC Codelist Dashboard Application",
   "scripts": {
-    "build": "npm run sync-master",
+    "build": "npm run sync-master && python scripts/git-release.py",
     "sync-master": "node scripts/sync-master.js",
     "check-master": "node scripts/sync-master.js --check"
   },

@@ -14,6 +14,8 @@ def key(spec, name, code):
 
 def build():
     # Compare successive production-branch trees, so a merge is one data release.
+    if git("rev-parse", "--is-shallow-repository").strip() == b"true":
+        git("fetch", "--unshallow", "origin")
     git("merge-base", "--is-ancestor", BASE, "HEAD")
     changes = {}
     previous = snapshot(BASE)
@@ -45,11 +47,15 @@ def snapshot(rev):
     rows = iter(sheet.values)
     headers = [str(v).strip().upper() for v in next(rows)]
     columns = [headers.index(n) for n in ("SPEC","CODELIST_NAME","CODE_VALUE")]
+    public = [i for i,h in enumerate(headers) if h in {
+        "SPEC", "CODELIST_NAME", "CODE_VALUE", "DESCRIPTION", "COMMENT", "SPEC_COVERAGE",
+        "CURRENT VERSIONS\n2019 & 2023", "ADDED - A, MODIFIED - M, REMOVED - R", "DATE_MODIFIED"
+    }]
     groups = defaultdict(list)
     for row in rows:
         parts = [row[i] for i in columns]
-        if all(parts):
-            groups[key(*parts)].append(tuple(str(v or "") for v in row))
+        if all(parts) and str(parts[0]).strip().upper() in {"B","D","O","R","S","W"}:
+            groups[key(*parts)].append(tuple(str(row[i] if row[i] is not None else "") for i in public))
     book.close()
     return {k: sorted(v) for k,v in groups.items()}
 
