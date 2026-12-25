@@ -505,11 +505,11 @@
         <h2 class="section-title">Loaded Master Codelist</h2>
       </div>
       <div style="margin-bottom:1.2rem;">
-        <strong>File:</strong>
-        <span id="master-file-name" style="color:#667eea;">Detecting latest master…</span>
+        <strong>Current codelist:</strong>
+        <span id="master-file-name" style="color:#667eea;">Detecting latest master…</span><div id="base-workbook" hidden></div>
       </div>
       <p style="font-size:.9rem;color:#718096;margin-top:-.4rem;line-height:1.6;">
-        This Dashboard is currently using the Master Codelist version shown above.
+        This is the data loaded for this session.
         To access the published Master Codelist, visit the
         <a href="https://www.a-specstandards.com.au/search/node/codelist" target="_blank" rel="noopener noreferrer"
           style="color:#667eea;text-decoration:underline;font-weight:600;">
@@ -2864,7 +2864,10 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
             publishedMasterId = null;
             processCodelistData(rows);
           }
-          if (masterName) masterName.textContent = MASTER_CONFIG.fileName + (release ? ' · Published updates: '+release.feed.label : ' · Published updates unavailable; showing bundled workbook');
+          if (masterName) masterName.textContent = release ? release.feed.label : MASTER_CONFIG.fileName + ' (published updates unavailable)';
+          const workbook = document.getElementById('base-workbook');
+          workbook.hidden = !release;
+          workbook.textContent = 'Base Excel file: ' + MASTER_CONFIG.fileName;
         } else if (managed && managed.enabled) {
           const response = await fetch(managed.endpoint, {cache:'no-store'});
           if (!response.ok) throw new Error('Published Master unavailable (HTTP ' + response.status + ').');
