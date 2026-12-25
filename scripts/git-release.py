@@ -46,7 +46,9 @@ def snapshot(rev):
     sheet = next((s for s in book if "MASTER" in s.title.upper()), book.worksheets[0])
     rows = iter(sheet.values)
     headers = [str(v).strip().upper() for v in next(rows)]
-    columns = [headers.index(n) for n in ("SPEC","CODELIST_NAME","CODE_VALUE")]
+    def column(*names):
+        return next(i for i,h in enumerate(headers) if h in names)
+    columns = [column("SPEC"),column("CODELIST_NAME"),column("CODE_VALUE","CODE")]
     public = [i for i,h in enumerate(headers) if h in {
         "SPEC", "CODELIST_NAME", "CODE_VALUE", "DESCRIPTION", "COMMENT", "SPEC_COVERAGE",
         "CURRENT VERSIONS\n2019 & 2023", "ADDED - A, MODIFIED - M, REMOVED - R", "DATE_MODIFIED"
