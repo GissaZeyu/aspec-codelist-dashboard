@@ -2839,6 +2839,15 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
       return XLSX.utils.sheet_to_json(workbook.Sheets[sheet]);
     }
 
+    function publishedWorkbookName(feed) {
+      const published = new Date(feed.publishedAt);
+      if (!Number.isFinite(published.getTime())) return MASTER_CONFIG.fileName;
+      const date = new Intl.DateTimeFormat('en-CA', {timeZone:'Australia/Melbourne',year:'numeric',month:'2-digit',day:'2-digit'}).format(published).replace(/-/g,'');
+      if (MASTER_CONFIG.dateRaw > date) return MASTER_CONFIG.fileName;
+      const version = String(feed.label || '').match(/\b\d+\.\d+\.\d+\b/)?.[0] || feed.masterVersion || MASTER_CONFIG.version;
+      return 'A-SPEC CODELISTS Version ' + version + ' MASTER WIP - ' + date + '.xlsx';
+    }
+
     async function loadMasterFile() {
       setCurrentStep(1);
       const masterName = document.getElementById('master-file-name');
@@ -2864,7 +2873,9 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
             publishedMasterId = null;
             processCodelistData(rows);
           }
-          if (masterName) masterName.textContent = release ? release.feed.label : MASTER_CONFIG.fileName + ' (published updates unavailable)';
+          if (masterName) {
+            masterName.textContent = release ? publishedWorkbookName(release.feed) : MASTER_CONFIG.fileName + ' (published updates unavailable)';
+          }
           const workbook = document.getElementById('base-workbook');
           workbook.hidden = !release;
           workbook.textContent = 'Base Excel file: ' + MASTER_CONFIG.fileName;
@@ -2875,7 +2886,7 @@ Please Note: This is an automated notification from the A-SPEC Code Dashboard.`;
           if (feed.schemaVersion !== 1 || !Array.isArray(feed.masterRows)) throw new Error('Unexpected published Master format.');
           publishedMasterId=feed.id;
           MASTER_FILE_NAME = 'A-SPEC CODELISTS Version ' + feed.masterVersion + ' — ' + feed.label;
-          if (masterName) masterName.textContent = MASTER_FILE_NAME;
+          if (masterName) masterName.textContent = publishedWorkbookName(feed);
           processCodelistData(feed.masterRows);
           (feed.reservedCodeValues || []).forEach(value => allMasterCodeValues.add(String(value).toUpperCase()));
         } else {
