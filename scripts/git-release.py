@@ -64,3 +64,7 @@ def snapshot(rev):
 
 if __name__ == "__main__":
     build()
+    OUTPUT.with_name("release-source.json").write_text(json.dumps({
+        "repository": "GissaZeyu/aspec-codelist-dashboard",
+        "commit": git("rev-parse", "HEAD").decode().strip()
+    }), encoding="utf-8")
